@@ -1,0 +1,43 @@
+name: Default Runtime Probe
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.runner }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Print runtime details before setup-node
+        shell: bash
+        run: |
+          set -euxo pipefail
+          echo "matrix.runner=${{ matrix.runner }}"
+          echo "runner.os=${{ runner.os }}"
+          uname -a || true
+          id || true
+          whoami || true
+          which node || true
+          node --version || true
+          env | sort | grep -E '^(AGENT_CI|CI|GITHUB|RUNNER)=' || true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Verify Node 24 and Corepack
+        shell: bash
+        run: |
+          set -euxo pipefail
+          which node
+          node --version
+          which corepack
+          corepack --version

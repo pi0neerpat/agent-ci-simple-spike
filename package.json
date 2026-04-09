@@ -1,0 +1,12 @@
+{
+  "name": "agent-ci-simple-spike",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Minimal spike for testing agent-ci on the default runner container runtime",
+  "scripts": {
+    "ci:default": "agent-ci run --workflow .github/workflows/default-runtime.yml"
+  },
+  "devDependencies": {
+    "@redwoodjs/agent-ci": "^0.7.1"
+  }
+}
