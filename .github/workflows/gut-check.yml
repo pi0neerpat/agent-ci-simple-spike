@@ -1,15 +1,11 @@
-name: Default Runtime Probe
+name: Default Runtime Probe (Linux)
 
 on:
   workflow_dispatch:
 
 jobs:
   probe:
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v5
@@ -18,7 +14,6 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          echo "matrix.runner=${{ matrix.runner }}"
           echo "runner.os=${{ runner.os }}"
           uname -a || true
           id || true
@@ -28,10 +23,9 @@ jobs:
           env | sort | grep -E '^(AGENT_CI|CI|GITHUB|RUNNER)=' || true
 
       - name: Set up Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v4
         with:
           node-version: 24
-          package-manager-cache: false
 
       - name: Verify Node 24 and Corepack
         shell: bash

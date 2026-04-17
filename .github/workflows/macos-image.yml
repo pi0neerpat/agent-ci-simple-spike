@@ -1,0 +1,37 @@
+name: macOS Image Probe
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: macos-latest
+
+    steps:
+      - name: Assert we are on macOS and not Ubuntu
+        shell: bash
+        run: |
+          set -euxo pipefail
+          echo "runner.os=${{ runner.os }}"
+          echo "runner.arch=${{ runner.arch }}"
+          uname -a
+          if [ "${{ runner.os }}" != "macOS" ]; then
+            echo "FAIL: expected runner.os=macOS, got '${{ runner.os }}'" >&2
+            exit 1
+          fi
+          if [ "$(uname -s)" != "Darwin" ]; then
+            echo "FAIL: expected uname -s=Darwin, got '$(uname -s)'" >&2
+            exit 1
+          fi
+          if command -v sw_vers >/dev/null 2>&1; then
+            sw_vers
+          else
+            echo "FAIL: sw_vers not found — this does not look like macOS" >&2
+            exit 1
+          fi
+          if [ -f /etc/os-release ]; then
+            echo "FAIL: /etc/os-release exists — this looks like Linux, not macOS" >&2
+            cat /etc/os-release >&2
+            exit 1
+          fi
+          echo "OK: running on macOS as expected"

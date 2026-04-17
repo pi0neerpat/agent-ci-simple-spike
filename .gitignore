@@ -1,3 +1,4 @@
 .agent-ci
 .env.agent-ci
 node_modules
+.env

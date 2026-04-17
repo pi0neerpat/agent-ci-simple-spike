@@ -1,0 +1,83 @@
+name: macOS Xcode Probe
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Print runtime details before setup-node
+        shell: bash
+        run: |
+          set -euxo pipefail
+          echo "runner.os=${{ runner.os }}"
+          uname -a || true
+          id || true
+          whoami || true
+          which node || true
+          node --version || true
+          env | sort | grep -E '^(AGENT_CI|CI|GITHUB|RUNNER)=' || true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Verify Node 24 and Corepack
+        shell: bash
+        run: |
+          set -euxo pipefail
+          which node
+          node --version
+          which corepack
+          corepack --version
+
+      - name: Xcode — selected developer dir and version
+        shell: bash
+        run: |
+          set -euxo pipefail
+          xcode-select -p
+          xcodebuild -version
+          swift --version
+          clang --version
+
+      - name: Xcode — available SDKs
+        shell: bash
+        run: |
+          set -euxo pipefail
+          xcodebuild -showsdks
+
+      - name: Xcode — installed simulator runtimes and devices
+        shell: bash
+        run: |
+          set -euxo pipefail
+          xcrun simctl list runtimes
+          xcrun simctl list devicetypes | head -n 40
+
+      - name: Xcode — compile and run a Swift snippet
+        shell: bash
+        run: |
+          set -euxo pipefail
+          tmp=$(mktemp -d)
+          cat > "$tmp/hello.swift" <<'SWIFT'
+          import Foundation
+          print("hello from swift \(ProcessInfo.processInfo.operatingSystemVersionString)")
+          SWIFT
+          swiftc "$tmp/hello.swift" -o "$tmp/hello"
+          "$tmp/hello"
+
+      - name: Xcode — build a minimal Swift Package with xcodebuild
+        shell: bash
+        run: |
+          set -euxo pipefail
+          pkg="$RUNNER_TEMP/SpikePkg"
+          mkdir -p "$pkg"
+          cd "$pkg"
+          swift package init --type executable --name SpikePkg
+          swift build -v
+          swift run SpikePkg
+          xcodebuild -scheme SpikePkg -destination 'platform=macOS' build | tail -n 40

@@ -2,11 +2,10 @@
   "name": "agent-ci-simple-spike",
   "private": true,
   "version": "0.0.0",
-  "description": "Minimal spike for testing agent-ci on the default runner container runtime",
+  "description": "Minimal spike for testing agent-ci on Linux and macOS",
   "scripts": {
-    "ci:default": "agent-ci run --workflow .github/workflows/default-runtime.yml"
-  },
-  "devDependencies": {
-    "@redwoodjs/agent-ci": "^0.7.1"
+    "ci:linux": "agent-ci run --workflow .github/workflows/default-runtime.yml",
+    "ci:macos": "agent-ci run --workflow .github/workflows/macos-xcode.yml",
+    "ci:macos-image": "agent-ci run --workflow .github/workflows/macos-image.yml"
   }
 }
